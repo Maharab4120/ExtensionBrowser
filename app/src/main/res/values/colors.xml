@@ -1,0 +1,10 @@
+<resources>
+    <color name="bg">#111418</color>
+    <color name="bar">#1C2026</color>
+    <color name="field">#2A2F38</color>
+    <color name="text">#F2F4F7</color>
+    <color name="text_dim">#A7B0BD</color>
+    <color name="accent">#7CC7A5</color>
+    <color name="danger">#E57373</color>
+    <color name="icon">#E6E9EE</color>
+</resources>

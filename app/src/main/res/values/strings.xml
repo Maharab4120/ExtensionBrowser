@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">ExtBrowser</string>
+    <string name="hint_url">Search or type URL</string>
+    <string name="go">Go</string>
+    <string name="back">Back</string>
+    <string name="forward">Forward</string>
+    <string name="reload">Reload</string>
+    <string name="new_tab">New tab</string>
+    <string name="close_tab">Close tab</string>
+    <string name="extensions">Extensions</string>
+    <string name="add_extension">Add extension</string>
+    <string name="install_from_url">Install from URL (.xpi)</string>
+    <string name="install_from_file">Install from file (.xpi)</string>
+    <string name="recommended">Recommended extensions</string>
+    <string name="no_extensions">No extensions installed yet. Add one from a URL or file.</string>
+    <string name="remove">Remove</string>
+    <string name="enable">Enable</string>
+    <string name="disable">Disable</string>
+    <string name="enabled">Enabled</string>
+    <string name="disabled">Disabled</string>
+    <string name="installing">Installing…</string>
+    <string name="install_ok">Extension installed</string>
+    <string name="install_failed">Install failed: %1$s</string>
+    <string name="menu">Menu</string>
+    <string name="desktop_site">Desktop site</string>
+    <string name="mobile_site">Mobile site</string>
+    <string name="new_private_hint">New tab</string>
+</resources>
