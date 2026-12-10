@@ -160,27 +160,67 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTabsDialog() {
-        val labels = tabs.mapIndexed { i, tab ->
-            val prefix = if (i == currentTabIndex) "● " else ""
-            val title = tab.title.ifBlank { "New tab" }
-            val url = tab.url.takeIf { it.isNotBlank() && it != "about:blank" } ?: ""
-            if (url.isBlank()) "$prefix$title" else "$prefix$title\n$url"
-        }.toMutableList()
-        labels.add("+ New tab")
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_tabs, null)
+        val list = view.findViewById<ListView>(R.id.tabs_list)
+        val title = view.findViewById<TextView>(R.id.tabs_title)
+        val newTabBtn = view.findViewById<TextView>(R.id.btn_new_tab)
+        title.text = "Tabs (${tabs.size})"
 
-        AlertDialog.Builder(this)
-            .setTitle("Tabs (${tabs.size})")
-            .setItems(labels.toTypedArray()) { _, which ->
-                if (which == tabs.size) {
-                    createTab(null)
-                } else {
-                    switchToTab(which)
+        val dialog = AlertDialog.Builder(this)
+            .setView(view)
+            .create()
+
+        fun render() {
+            title.text = "Tabs (${tabs.size})"
+            list.adapter = object : BaseAdapter() {
+                override fun getCount() = tabs.size
+                override fun getItem(position: Int) = tabs[position]
+                override fun getItemId(position: Int) = position.toLong()
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val v = convertView ?: LayoutInflater.from(this@MainActivity).inflate(R.layout.item_tab, parent, false)
+                    val tab = tabs[position]
+                    val t = v.findViewById<TextView>(R.id.tab_title)
+                    val u = v.findViewById<TextView>(R.id.tab_url)
+                    val info = v.findViewById<View>(R.id.tab_info)
+                    val close = v.findViewById<ImageButton>(R.id.btn_close_tab)
+
+                    val isCurrent = position == currentTabIndex
+                    t.text = (if (isCurrent) "● " else "") + tab.title.ifBlank { "New tab" }
+                    t.setTextColor(if (isCurrent) 0xFF7CC7A5.toInt() else 0xFFF2F4F7.toInt())
+                    val url = tab.url.takeIf { it.isNotBlank() && it != "about:blank" } ?: "Home"
+                    u.text = url
+                    u.setTextColor(0xFFA7B0BD.toInt())
+
+                    info.setOnClickListener {
+                        switchToTab(position)
+                        dialog.dismiss()
+                    }
+                    close.setOnClickListener {
+                        val wasCurrent = position == currentTabIndex
+                        closeTab(position)
+                        if (tabs.isEmpty()) {
+                            dialog.dismiss()
+                        } else if (wasCurrent || tabs.size == 1) {
+                            dialog.dismiss()
+                        } else {
+                            render()
+                        }
+                    }
+                    return v
                 }
             }
-            .setPositiveButton("New tab") { _, _ -> createTab(null) }
-            .setNeutralButton("Close current") { _, _ -> closeTab(currentTabIndex) }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+
+        newTabBtn.setOnClickListener {
+            createTab(null)
+            dialog.dismiss()
+        }
+
+        render()
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF1C2026.toInt()))
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setGravity(android.view.Gravity.BOTTOM)
+        dialog.show()
     }
 
     private fun attachDelegates(s: GeckoSession) {
