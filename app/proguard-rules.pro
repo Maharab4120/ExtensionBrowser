@@ -1,1 +1,2 @@
 -keep class org.mozilla.geckoview.** { *; }
+-dontwarn java.beans.**

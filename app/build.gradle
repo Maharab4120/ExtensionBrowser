@@ -19,11 +19,24 @@ android {
     }
 
     buildTypes {
+        debug {
+            // keep debug fast to build
+        }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
+    packaging {
+        jniLibs {
+            // Store uncompressed .so so Android can map them directly (smaller installed size on modern devices).
+            useLegacyPackaging = false
+        }
+    }
+
+
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

@@ -99,6 +99,7 @@ class ExtensionsActivity : AppCompatActivity() {
     private fun showRecommended() {
         val names = arrayOf(
             "uBlock Origin (ad blocker)",
+            "Video DownloadHelper (video downloader)",
             "Dark Reader (dark mode)",
             "Privacy Badger (tracker blocker)",
             "Decentraleyes",
@@ -106,6 +107,7 @@ class ExtensionsActivity : AppCompatActivity() {
         )
         val urls = arrayOf(
             "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+            "https://addons.mozilla.org/firefox/downloads/latest/video-downloadhelper/latest.xpi",
             "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
             "https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi",
             "https://addons.mozilla.org/firefox/downloads/latest/decentraleyes/latest.xpi",
