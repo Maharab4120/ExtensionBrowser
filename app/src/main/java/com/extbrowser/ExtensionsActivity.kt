@@ -25,7 +25,7 @@ class ExtensionsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_extensions)
-        runtime = org.mozilla.geckoview.GeckoRuntime.getDefault(this)
+        runtime = App.of(this).runtime
 
         findViewById<ImageButton>(R.id.btn_back).setOnClickListener { finish() }
         listView = findViewById(R.id.ext_list)
@@ -156,13 +156,20 @@ class ExtensionsActivity : AppCompatActivity() {
 
     private fun installFromLocation(location: String, display: String = location) {
         toast(getString(R.string.installing))
+        android.util.Log.i("ExtBrowser", "Installing extension from: $location")
         try {
             runtime.webExtensionController.install(location).accept(
-                { ext -> onInstalled(ext, location) },
-                { err -> onInstallError(err) }
+                { ext ->
+                    android.util.Log.i("ExtBrowser", "Install success: ${ext?.id}")
+                    onInstalled(ext, location)
+                },
+                { err ->
+                    android.util.Log.e("ExtBrowser", "Install failed", err)
+                    onInstallError(err)
+                }
             )
         } catch (e: Throwable) {
-            // Some GeckoView versions use different signatures; show clear error.
+            android.util.Log.e("ExtBrowser", "Install threw", e)
             onInstallError(e)
         }
     }

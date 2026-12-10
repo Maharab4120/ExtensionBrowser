@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
         shortcutsGrid = findViewById(R.id.shortcuts_grid)
         tabCountView = findViewById(R.id.tab_count)
 
-        runtime = GeckoRuntime.getDefault(this)
+        runtime = App.of(this).runtime
 
         findViewById<ImageButton>(R.id.btn_back).setOnClickListener {
             when {
