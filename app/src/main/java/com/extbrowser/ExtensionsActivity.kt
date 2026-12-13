@@ -25,7 +25,7 @@ class ExtensionsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_extensions)
-        runtime = App.of(this).runtime
+        runtime = org.mozilla.geckoview.GeckoRuntime.getDefault(this)
 
         findViewById<ImageButton>(R.id.btn_back).setOnClickListener { finish() }
         listView = findViewById(R.id.ext_list)
@@ -97,35 +97,25 @@ class ExtensionsActivity : AppCompatActivity() {
     }
 
     private fun showRecommended() {
-        try {
-            val names = arrayOf(
-                "uBlock Origin (ad blocker)",
-                "Video DownloadHelper (video downloader)",
-                "Dark Reader (dark mode)",
-                "Privacy Badger (tracker blocker)",
-                "Decentraleyes",
-                "Bitwarden Password Manager"
-            )
-            val urls = arrayOf(
-                "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
-                "https://addons.mozilla.org/firefox/downloads/latest/video-downloadhelper/latest.xpi",
-                "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
-                "https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi",
-                "https://addons.mozilla.org/firefox/downloads/latest/decentraleyes/latest.xpi",
-                "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi"
-            )
-            AlertDialog.Builder(this)
-                .setTitle(R.string.recommended)
-                .setItems(names) { _, which ->
-                    try { installFromLocation(urls[which]) }
-                    catch (e: Throwable) { onInstallError(e) }
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
-        } catch (e: Throwable) {
-            android.util.Log.e("ExtBrowser", "showRecommended failed", e)
-            toast("Could not open list: ${e.message}")
-        }
+        val names = arrayOf(
+            "uBlock Origin (ad blocker)",
+            "Dark Reader (dark mode)",
+            "Privacy Badger (tracker blocker)",
+            "Decentraleyes",
+            "Bitwarden Password Manager"
+        )
+        val urls = arrayOf(
+            "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+            "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
+            "https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi",
+            "https://addons.mozilla.org/firefox/downloads/latest/decentraleyes/latest.xpi",
+            "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi"
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.recommended)
+            .setItems(names) { _, which -> installFromLocation(urls[which]) }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun pickFile() {
@@ -164,20 +154,13 @@ class ExtensionsActivity : AppCompatActivity() {
 
     private fun installFromLocation(location: String, display: String = location) {
         toast(getString(R.string.installing))
-        android.util.Log.i("ExtBrowser", "Installing extension from: $location")
         try {
             runtime.webExtensionController.install(location).accept(
-                { ext ->
-                    android.util.Log.i("ExtBrowser", "Install success: ${ext?.id}")
-                    runOnUiThread { onInstalled(ext, location) }
-                },
-                { err ->
-                    android.util.Log.e("ExtBrowser", "Install failed", err)
-                    runOnUiThread { onInstallError(err) }
-                }
+                { ext -> onInstalled(ext, location) },
+                { err -> onInstallError(err) }
             )
         } catch (e: Throwable) {
-            android.util.Log.e("ExtBrowser", "Install threw", e)
+            // Some GeckoView versions use different signatures; show clear error.
             onInstallError(e)
         }
     }
