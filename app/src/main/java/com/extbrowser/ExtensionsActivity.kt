@@ -97,27 +97,35 @@ class ExtensionsActivity : AppCompatActivity() {
     }
 
     private fun showRecommended() {
-        val names = arrayOf(
-            "uBlock Origin (ad blocker)",
-            "Video DownloadHelper (video downloader)",
-            "Dark Reader (dark mode)",
-            "Privacy Badger (tracker blocker)",
-            "Decentraleyes",
-            "Bitwarden Password Manager"
-        )
-        val urls = arrayOf(
-            "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
-            "https://addons.mozilla.org/firefox/downloads/latest/video-downloadhelper/latest.xpi",
-            "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
-            "https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi",
-            "https://addons.mozilla.org/firefox/downloads/latest/decentraleyes/latest.xpi",
-            "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi"
-        )
-        AlertDialog.Builder(this)
-            .setTitle(R.string.recommended)
-            .setItems(names) { _, which -> installFromLocation(urls[which]) }
-            .setNegativeButton("Cancel", null)
-            .show()
+        try {
+            val names = arrayOf(
+                "uBlock Origin (ad blocker)",
+                "Video DownloadHelper (video downloader)",
+                "Dark Reader (dark mode)",
+                "Privacy Badger (tracker blocker)",
+                "Decentraleyes",
+                "Bitwarden Password Manager"
+            )
+            val urls = arrayOf(
+                "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+                "https://addons.mozilla.org/firefox/downloads/latest/video-downloadhelper/latest.xpi",
+                "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
+                "https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi",
+                "https://addons.mozilla.org/firefox/downloads/latest/decentraleyes/latest.xpi",
+                "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi"
+            )
+            AlertDialog.Builder(this)
+                .setTitle(R.string.recommended)
+                .setItems(names) { _, which ->
+                    try { installFromLocation(urls[which]) }
+                    catch (e: Throwable) { onInstallError(e) }
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        } catch (e: Throwable) {
+            android.util.Log.e("ExtBrowser", "showRecommended failed", e)
+            toast("Could not open list: ${e.message}")
+        }
     }
 
     private fun pickFile() {
@@ -161,11 +169,11 @@ class ExtensionsActivity : AppCompatActivity() {
             runtime.webExtensionController.install(location).accept(
                 { ext ->
                     android.util.Log.i("ExtBrowser", "Install success: ${ext?.id}")
-                    onInstalled(ext, location)
+                    runOnUiThread { onInstalled(ext, location) }
                 },
                 { err ->
                     android.util.Log.e("ExtBrowser", "Install failed", err)
-                    onInstallError(err)
+                    runOnUiThread { onInstallError(err) }
                 }
             )
         } catch (e: Throwable) {
